@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f3ff">
   <meta name="description" content="kipino_ — From Finnish kipinä: a sudden burst of energy. Find real-world activities, local city events, and daily side quests.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
   <meta property="og:title" content="kipino_ // IRL smart activity recommender">
   <meta property="og:description" content="Find your next move. 1-tap IRL activities, sober metro city drops, and daily side quests.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:site_name" content="kipino_">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="kipino_ // IRL smart activity recommender">
+  <meta name="twitter:description" content="1-tap IRL activities, sober metro city drops, and daily side quests across 6 Indian metro cities.">
   <meta name="csrf" content="{{ csrf_token }}">
   <title>kipino_ // IRL smart activity recommender</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'kipino-icon.svg' %}">
@@ -15,8 +22,21 @@
   <link rel="apple-touch-icon" href="{% static 'kipino-icon.svg' %}">
   <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Kipino — IRL Smart Activity Recommender",
+    "url": "{{ request.build_absolute_uri }}",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web",
+    "description": "An IRL smart activity recommender with 1-tap mood presets, sober metro city event radar across 6 Indian cities, and daily side quests.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
 </head>
 <body class="kipino-home">
   <a class="skip-link" href="#mainContent">Skip to main content</a>
@@ -329,19 +349,21 @@
       <section id="saved" class="saved-section hidden"></section>
 
       <footer class="site-footer">
-        <span class="brand-mark">✳</span>
+        <span class="brand-mark" aria-hidden="true">✳</span>
         <b>kipino_</b>
         <span>REAL PLANS. REAL PLACES.</span>
+        <a class="footer-link" href="/privacy/">Privacy &amp; Data (GDPR/DPDP)</a>
         <span class="footer-right">Do something real ✦</span>
       </footer>
+      <noscript><div class="panel" role="note" style="margin-top:16px">Enable JavaScript to use interactive mood presets, Live Radar, and local saves.</div></noscript>
     </main>
 
   <div class="toast hidden" id="toast" role="status"></div>
   {{ categories|json_script:"cats" }}
   {{ cities|json_script:"cities" }}
   <script>window.KIPINO_AUTH_USER = "{% if user.is_authenticated %}{{ user.username|escapejs }}{% endif %}";</script>
-  <script src="{% static 'activities.js' %}"></script>
-  <script src="{% static 'app.js' %}"></script>
-  <script src="{% static 'extras.js' %}"></script>
+  <script defer src="{% static 'activities.js' %}"></script>
+  <script defer src="{% static 'app.js' %}"></script>
+  <script defer src="{% static 'extras.js' %}"></script>
 </body>
 </html>

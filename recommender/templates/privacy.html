@@ -1,0 +1,69 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f3ff">
+  <meta name="description" content="Kipino Privacy Policy — GDPR and India DPDP Act 2023 compliant local-first data practices.">
+  <meta name="robots" content="index, follow">
+  <title>kipino_ // Privacy &amp; Data Policy</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'kipino-icon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="kipino-home">
+  <a class="skip-link" href="#privacyMain">Skip to privacy policy</a>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <main class="main-content privacy-shell" id="privacyMain" tabindex="-1">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand-toggle" href="/" aria-label="Back to Kipino home" style="text-decoration:none">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span class="brand-word">kipino_</span>
+        </a>
+      </div>
+      <div class="top-actions">
+        <a class="saved-shortcut" href="/" style="text-decoration:none">← Back to Kipino</a>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="privacyHeading">
+      <span class="eyebrow">PRIVACY &amp; COMPLIANCE // GDPR &amp; DPDP ACT 2023</span>
+      <h1 id="privacyHeading" style="margin:8px 0 12px">Your data stays <em>yours.</em></h1>
+      <p>Kipino is built on data minimization and local-first privacy. You can browse all 326+ IRL activities, mood presets, Fate Wheel spins, and metro city radar without creating an account.</p>
+
+      <h2 style="margin:18px 0 8px">1. What We Store Locally (Browser Only)</h2>
+      <p>Your saved picks, daily quests, XP, streak, mood preferences, and Co-op Board ideas are stored directly in your browser’s <code>localStorage</code> under <code>kipino_*</code> keys. This data never leaves your device unless you copy a Co-op Board snapshot link to share with friends.</p>
+
+      <h2 style="margin:18px 0 8px">2. Optional Account &amp; Google Sign-In</h2>
+      <p>If you choose to create an account or sign in with Google, Kipino stores only your username, optional email address, and standard Django session/CSRF cookies strictly required for authentication and security.</p>
+
+      <h2 style="margin:18px 0 8px">3. Zero Trackers &amp; HTTPS Encryption</h2>
+      <p>Kipino uses zero third-party advertising trackers, zero behavioral profiling networks, and enforces HTTPS + HSTS security headers in production.</p>
+
+      <h2 style="margin:18px 0 8px">4. Your Rights (GDPR &amp; India DPDP Act 2023)</h2>
+      <p>You have the right to access, correct, withdraw consent, and erase your data at any time. You can erase all browser-stored Kipino data immediately below:</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn primary" id="clearLocalData">🗑️ Erase my browser data</button>
+        <a class="btn outline" href="/" style="text-decoration:none">Return to home</a>
+      </div>
+      <p id="eraseStatus" role="status" aria-live="polite" style="margin-top:10px;font-weight:600"></p>
+    </section>
+
+    <footer class="site-footer">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <b>kipino_</b>
+      <span>REAL PLANS. REAL PLACES.</span>
+      <span class="footer-right">Privacy-first ✦</span>
+    </footer>
+  </main>
+  <script>
+    document.getElementById('clearLocalData')?.addEventListener('click', () => {
+      Object.keys(localStorage).filter(k => k.startsWith('kipino_')).forEach(k => localStorage.removeItem(k));
+      document.getElementById('eraseStatus').textContent = 'All local Kipino browser data has been erased.';
+    });
+  </script>
+</body>
+</html>

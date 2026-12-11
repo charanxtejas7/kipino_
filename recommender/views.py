@@ -14,7 +14,7 @@ from django.contrib.auth.signals import user_logged_in
 from django.core.management import call_command
 from django.db.models import Q
 from django.dispatch import receiver
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_GET, require_POST
 
@@ -31,6 +31,26 @@ def index(request):
     _ensure_seeded()
     cities = [{'id': k, 'label': v} for k, v in CITIES if k]
     return render(request, 'index.html', {'categories': CATEGORIES, 'cities': cities})
+
+
+@require_GET
+def privacy_view(request):
+    return render(request, 'privacy.html')
+
+
+@require_GET
+def robots_txt(request):
+    sitemap_url = request.build_absolute_uri('/sitemap.xml')
+    body = f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nSitemap: {sitemap_url}\n"
+    return HttpResponse(body, content_type='text/plain; charset=utf-8')
+
+
+@require_GET
+def sitemap_xml(request):
+    urls = [request.build_absolute_uri('/'), request.build_absolute_uri('/privacy/'), request.build_absolute_uri('/accounts/login/')]
+    items = ''.join(f"<url><loc>{u}</loc><changefreq>weekly</changefreq></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>'
+    return HttpResponse(xml, content_type='application/xml; charset=utf-8')
 
 
 def _json(request):

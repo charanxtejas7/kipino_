@@ -8,6 +8,7 @@
   <link rel="shortcut icon" type="image/svg+xml" href="{% static 'kipino-icon.svg' %}">
   <link rel="apple-touch-icon" href="{% static 'kipino-icon.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
@@ -62,7 +63,7 @@
         {{ form.as_p }}
         <button class="btn primary big">{% block cta %}{% endblock %} <span>→</span></button>
         {% block alt %}{% endblock %}
-        <p class="center"><a href="/">Continue as guest →</a></p>
+        <p class="center"><a href="/">Continue as guest →</a> · <a href="/privacy/">Privacy Policy</a></p>
       </form>
     </section>
   </main>
