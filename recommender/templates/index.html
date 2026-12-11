@@ -1,0 +1,344 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f3ff">
+  <meta name="description" content="kipino_ — From Finnish kipinä: a sudden burst of energy. Find real-world activities, local city events, and daily side quests.">
+  <meta property="og:title" content="kipino_ // IRL activity finder">
+  <meta property="og:description" content="Find your next move. 1-tap IRL activities, sober metro city drops, and daily side quests.">
+  <meta property="og:type" content="website">
+  <meta name="csrf" content="{{ csrf_token }}">
+  <title>kipino_ // IRL activity finder</title>
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="kipino-home">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+  <aside class="sidebar" id="sidebarDrawer" role="dialog" aria-modal="true" aria-label="Navigation menu" aria-hidden="true">
+    <div class="sidebar-head">
+      <a class="brand" href="/">
+        <span class="brand-mark">✳</span>
+        <span>kipino_</span>
+      </a>
+      <button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+    </div>
+
+      <div class="side-label">NAV // MODULES</div>
+      <nav class="side-nav" aria-label="Sections">
+        <button class="side-link active" data-scroll="discover">⚡ <span>01 Moods &amp; Picks</span></button>
+        <button class="side-link" data-scroll="wheel">🎡 <span>02 Fate Wheel</span></button>
+        <button class="side-link" data-scroll="metro">📍 <span>03 City Radar</span></button>
+        <button class="side-link" data-scroll="finder">🎛️ <span>04 Filter Lab</span></button>
+        <button class="side-link" data-scroll="social">👯 <span>05 Co-op Board</span></button>
+        <button class="side-link" data-scroll="daily">🏆 <span>06 Daily Quests</span></button>
+        <button class="side-link" data-scroll="leaderboard">👑 <span>07 Main Characters</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="mini-note">
+          <span class="mono-pill">STATUS // LIVE</span>
+          <b>Ready for a real-world reset.</b>
+          <small>Pick a mood preset or a metro city to jump straight into real activities.</small>
+        </div>
+        {% if user.is_authenticated %}
+          <form method="post" action="/accounts/logout/" style="margin:0" onsubmit="localStorage.removeItem('kipino_auth_user')">
+            {% csrf_token %}
+            <button type="submit" class="side-login side-logout-btn">↗ Log out ({{ user.username }})</button>
+          </form>
+        {% else %}
+          <a class="side-login" href="/accounts/login/">↗ Log in / Sign up</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main-content" id="mainContent" tabindex="-1">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="brand-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebarDrawer" aria-label="Open navigation menu">
+            <span class="brand-mark">✳</span>
+            <span class="brand-word">kipino_</span>
+          </button>
+          <div class="brand-dict" aria-label="Dictionary definition of kipino">
+            <span class="dict-ipa">/kiˈpi.no/</span>
+            <span class="dict-pos">n.</span>
+            <span class="dict-def">from Finnish <em>kipinä</em> · a sudden burst of energy</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="saved-shortcut" data-tab="saved">♡ Saved <span id="savedCount"></span></button>
+          <span class="streak-pill">🔥 <b id="streakTop">0</b>d streak</span>
+          {% if user.is_authenticated %}
+            <form method="post" action="/accounts/logout/" class="mobile-auth-form" onsubmit="localStorage.removeItem('kipino_auth_user')">
+              {% csrf_token %}
+              <button type="submit" class="saved-shortcut mobile-auth">↗ Log out</button>
+            </form>
+          {% else %}
+            <a class="saved-shortcut mobile-auth" href="/accounts/login/">↗ Log in / Sign up</a>
+          {% endif %}
+          <button class="icon-btn" id="installBtn" hidden aria-label="Install app">＋</button>
+        </div>
+      </header>
+
+      <!-- HERO + INSTANT MOOD PRESETS (ACTIVITY-FIRST) -->
+      <section class="hero-command" id="discover">
+        <div class="hero-banner hero-banner-solo">
+          <div class="hero-copy">
+            <h1>Boredom is a bug.<br><span>Let’s patch it.</span></h1>
+            <p>Tap a mood preset below — it auto-locks what you’re into (interests, energy, time, vibe) and drops real-world activities instantly.</p>
+          </div>
+        </div>
+
+        <div class="mood-deck">
+          <div class="mood-deck-head">
+            <div>
+              <span class="eyebrow">01 // INSTANT MOOD PRESETS (PREDETERMINES YOUR FILTERS)</span>
+              <h2>What’s the vibe right now?</h2>
+            </div>
+            <span class="mono-badge" id="presetBadge">TAP A VIBE → INSTANT ACTIVITIES</span>
+          </div>
+
+          <div class="mood-options" id="moodOptions">
+            <button class="mood-option" data-mood="rot">
+              <span class="m-emoji">🛋️</span>
+              <span class="m-body"><b>Rot Mode</b><small>Chill + Music + Books · 30m · Drained</small></span>
+            </button>
+            <button class="mood-option" data-mood="hyperfocus">
+              <span class="m-emoji">🤓</span>
+              <span class="m-body"><b>Hyperfocus</b><small>Mind + Learn + Books · 30m · Medium</small></span>
+            </button>
+            <button class="mood-option" data-mood="grass">
+              <span class="m-emoji">🌿</span>
+              <span class="m-body"><b>Touch Grass</b><small>Outdoors + Active + Chill · 45m · Low</small></span>
+            </button>
+            <button class="mood-option" data-mood="coop">
+              <span class="m-emoji">🎲</span>
+              <span class="m-body"><b>Co-op Chaos</b><small>Social + Foodie + Creative · 60m</small></span>
+            </button>
+            <button class="mood-option" data-mood="mainchar">
+              <span class="m-emoji">✨</span>
+              <span class="m-body"><b>Main Character</b><small>Creative + Outdoors + Music · 30m</small></span>
+            </button>
+            <button class="mood-option" data-mood="dopamine">
+              <span class="m-emoji">🚀</span>
+              <span class="m-body"><b>Dopamine Hit</b><small>Active + Music · 20m · Hyper</small></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOOD PRESET MATCHES (RIGHT BELOW MOOD DECK) -->
+      <section class="res hidden" id="presetResults" aria-live="polite"></section>
+
+      <!-- 02 // RNG MODE: SPIN THE FATE WHEEL -->
+      <section class="feature-section" id="wheel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">02 // RNG MODE</span>
+            <h2>Spin the <em>fate wheel.</em></h2>
+          </div>
+        </div>
+        <div class="wheel-layout">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <div class="wheel" id="activityWheel">
+              <div class="wheel-labels">
+                <span>🎨 Create</span>
+                <span>🏃 Move</span>
+                <span>🧠 Think</span>
+                <span>🎧 Chill</span>
+                <span>🌳 Explore</span>
+                <span>🎉 Social</span>
+              </div>
+              <div class="wheel-center">✳</div>
+            </div>
+          </div>
+          <div class="wheel-copy">
+            <span class="eyebrow">LET RNG DECIDE</span>
+            <h3>One spin.<br>Zero overthinking.</h3>
+            <p>Still paralyzed by choice? Let the wheel pick your next micro-adventure, then lock your screen and go do it.</p>
+            <button class="btn primary" id="spinBtn">Spin the wheel <span>⟳</span></button>
+            <div class="wheel-result" id="wheelResult" aria-live="polite">Your next adventure is one spin away.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 // LIVE RADAR: METRO CITY EVENTS -->
+      <section class="feature-section" id="metro">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">03 // LIVE RADAR · NEXT 30 DAYS</span>
+            <h2>Metro city <em>events &amp; drops.</em></h2>
+          </div>
+        </div>
+
+        <div class="panel metro-panel">
+          <div class="metro-controls">
+            <div class="city-tabs" id="cityTabs">
+              <button type="button" class="chip" data-city="all" aria-pressed="true">All 6 Cities</button>
+              {% for c in cities %}
+                <button type="button" class="chip" data-city="{{ c.id }}" aria-pressed="false">{{ c.label }}</button>
+              {% endfor %}
+            </div>
+            <label class="city-date-wrap">
+              <span>📅 From date</span>
+              <input type="date" id="cityDate" aria-label="Filter events from date">
+            </label>
+            <button type="button" class="chip" id="citySyncLoadout" aria-pressed="false">🎛️ Filter by Loadout</button>
+          </div>
+          <div class="city-events-grid" id="cityEventsGrid"></div>
+          <div class="city-pager" id="cityPager">
+            <button type="button" class="sm" id="cityPrev" disabled>← Prev</button>
+            <span class="city-page-info" id="cityPageInfo">1–10</span>
+            <button type="button" class="sm" id="cityNext">Next 10 →</button>
+            <button type="button" class="sm" id="cityResuggest">＋ Suggest more</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 // CUSTOMIZE LOADOUT: FILTER LAB -->
+      <section class="finder-section" id="finder">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">04 // CUSTOMIZE LOADOUT</span>
+            <h2>Tweak the <em>filter lab.</em></h2>
+          </div>
+        </div>
+
+        <div class="finder-grid" id="filterLabBody">
+          <div class="panel finder-panel">
+            <div class="q">
+              <span class="lab">⏳ Time window</span>
+              <div class="chips" id="time"></div>
+            </div>
+            <div class="q">
+              <span class="lab">✨ Interests <small>(10 universal categories)</small></span>
+              <div class="chips" id="interests"></div>
+            </div>
+            <div class="q">
+              <span class="lab">⚡ Energy level <small>(5 levels)</small></span>
+              <div class="chips" id="energy"></div>
+            </div>
+            <div class="q">
+              <span class="lab">💸 Budget</span>
+              <div class="chips" id="budget"></div>
+            </div>
+            <div class="two-fields">
+              <div class="q"><span class="lab">📍 Setting</span><div class="chips" id="setting"></div></div>
+              <div class="q"><span class="lab">👯 Squad</span><div class="chips" id="group"></div></div>
+            </div>
+            <div class="q">
+              <span class="lab">🏙️ Metro city <small>(optional)</small></span>
+              <div class="chips" id="city"></div>
+            </div>
+            <div class="err" id="formErr" role="alert"></div>
+            <button class="btn primary find-btn" id="go">Run activity match <span>✦</span></button>
+          </div>
+
+          <aside class="finder-aside">
+            <div class="aside-art">
+              <div class="kipino-ball">✳</div>
+              <div class="aside-quote" id="asideQuote">“Touch grass,<br>hit a gig,<br>or try something new.”</div>
+            </div>
+            <div class="tip-card">
+              <span>💡 PRO TIP</span>
+              <p id="proTipText">Too lazy to click chips? Hit any Mood Preset above — it auto-picks your loadout and loads activities in one shot.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- LIVE MATCHES (RIGHT BELOW FILTER LAB) -->
+      <section class="res hidden" id="results" aria-live="polite"></section>
+
+      <!-- 05 // SQUAD VOTING: CO-OP IDEA BOARD -->
+      <section class="feature-section" id="social">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">05 // SQUAD VOTING</span>
+            <h2>Co-op <em>idea board.</em></h2>
+          </div>
+        </div>
+        <div class="friends-panel">
+          <div class="friends-illustration">👾<span>💬</span>⚡</div>
+          <div class="friends-copy">
+            <h3>Group chat can’t pick?</h3>
+            <p>Drop ideas, upvote the best ones, and copy a snapshot link to send to the squad.</p>
+            <div class="friend-actions">
+              <input id="friendIdea" aria-label="Suggest an activity idea" placeholder="Drop an activity idea…" maxlength="80">
+              <button class="btn primary" id="addFriendIdea">Add +</button>
+            </div>
+            <div id="friendIdeas" class="friend-ideas" aria-live="polite"></div>
+            <button class="btn outline" id="shareRoom">↗ Copy squad room link</button>
+            <small id="shareStatus" aria-live="polite">Snapshot link encodes current ideas &amp; votes — copy a fresh link after voting.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 // DAILY SIDE QUEST (UP TO 3 DAILY QUESTS) -->
+      <section class="feature-section" id="daily">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">06 // DAILY SIDE QUEST</span>
+            <h2>Today’s <em>3 side quests.</em></h2>
+          </div>
+        </div>
+        <div class="daily-grid">
+          <div class="daily-quests-list" id="dailyQuestsList"></div>
+
+          <article class="streak-card">
+            <div class="streak-fire">🔥</div>
+            <span class="eyebrow">STREAK COUNTER</span>
+            <strong><span id="streakCount">0</span> days</strong>
+            <p>Complete any daily quest to keep your streak alive. Clear all 3 for max XP.</p>
+            <div class="week-dots" id="weekDots"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 07 // XP SCORECARD: HALL OF MAIN CHARACTERS -->
+      <section class="feature-section" id="leaderboard">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">07 // XP SCORECARD</span>
+            <h2>Hall of <em>main characters.</em></h2>
+          </div>
+        </div>
+        <div class="leaderboard-panel">
+          <div class="leader-intro">
+            <span>👑</span>
+            <h3>YOUR XP</h3>
+            <span class="rank-pill" id="rankTitle">LVL 1 // DOOMSCROLL SURVIVOR</span>
+            <p>Earn XP from IRL sessions and daily quests.</p>
+            <strong id="myPoints">0 XP</strong>
+          </div>
+          <div class="leader-list" id="leaderList">
+            <div class="leader-row you"><span>01</span><b>✨ You</b><small>Active IRL session</small><strong id="myPointsRow">0 XP</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="saved" class="saved-section hidden"></section>
+
+      <footer class="site-footer">
+        <span class="brand-mark">✳</span>
+        <b>kipino_</b>
+        <span>REAL PLANS. REAL PLACES.</span>
+        <span class="footer-right">Do something real ✦</span>
+      </footer>
+    </main>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  {{ categories|json_script:"cats" }}
+  {{ cities|json_script:"cities" }}
+  <script>window.KIPINO_AUTH_USER = "{% if user.is_authenticated %}{{ user.username|escapejs }}{% endif %}";</script>
+  <script src="{% static 'activities.js' %}"></script>
+  <script src="{% static 'app.js' %}"></script>
+  <script src="{% static 'extras.js' %}"></script>
+</body>
+</html>
