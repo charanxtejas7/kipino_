@@ -1,4 +1,4 @@
-const CACHE = 'kipino-shell-v7';
+const CACHE = 'kipino-shell-v9';
 const ASSETS = ['/', '/static/style.css', '/static/activities.js', '/static/app.js', '/static/extras.js', '/static/manifest.webmanifest'];
 
 self.addEventListener('install', e => {

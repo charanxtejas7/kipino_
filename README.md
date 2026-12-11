@@ -1,6 +1,6 @@
-# Kipino — IRL Activity Recommender
+# Kipino — IRL Smart AI-Based Activity Recommender
 
-A Django-hosted, real-world activity recommender with a neo-arcade UI, 1-tap mood presets, and sober metro city radar.
+A Django-hosted, IRL smart AI-based activity recommender with a neo-arcade UI, 1-tap mood presets, and sober metro city radar.
 
 ## Run locally
 
